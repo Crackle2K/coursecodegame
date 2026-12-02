@@ -4,8 +4,8 @@ import { useLeaderboard } from '../hooks/useLeaderboard'
 const TABS = ['Easy', 'Medium', 'Hard']
 
 const TAB_ACTIVE = {
-  Easy:   'border-[#e63946] text-[#ffb3ba]',
-  Medium: 'border-[#e63946] text-[#ffb3ba]',
+  Easy:   'border-[#e63946] text-[#fff0f2]',
+  Medium: 'border-[#e63946] text-[#fff0f2]',
   Hard:   'border-[#ffb3ba] text-[#fff0f2]',
 }
 
@@ -21,24 +21,24 @@ export default function Leaderboard({ refreshTrigger }) {
   }, [refreshTrigger, refresh])
 
   return (
-    <aside className="flex flex-col h-full bg-[#24050a] border-l border-[#8a1c2d]">
+    <aside className="flex flex-col h-full bg-[#24050a]/70 lg:border-l border-[#8a1c2d]/40">
       {/* Header */}
-      <div className="px-5 pt-6 pb-4 border-b border-[#8a1c2d]">
-        <div className="flex items-center gap-2 mb-4">
-          <h2 className="text-base font-bold text-[#fff0f2]">Leaderboard</h2>
+      <div className="px-6 pt-6 pb-2">
+        <div className="flex items-baseline justify-between mb-4">
+          <h2 className="text-lg font-bold text-[#fff0f2]">Leaderboard</h2>
           <span className="text-xs text-[#e88d97]">Top 10</span>
         </div>
 
-        {/* Tabs */}
-        <div className="flex gap-1 bg-[#52101b] rounded-lg p-1 border border-[#8a1c2d]">
+        {/* Underline Tabs */}
+        <div className="flex gap-4 border-b border-[#8a1c2d]/40">
           {TABS.map(t => (
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-all duration-150 cursor-pointer
+              className={`pb-2.5 text-xs font-semibold border-b-2 -mb-px transition-all duration-150 cursor-pointer
                 ${tab === t
-                  ? `bg-[#24050a] border ${TAB_ACTIVE[t]}`
-                  : 'text-[#e88d97] hover:text-[#ffb3ba]'
+                  ? TAB_ACTIVE[t]
+                  : 'border-transparent text-[#e88d97]/75 hover:text-[#ffb3ba]'
                 }`}
             >
               {t}
@@ -48,7 +48,7 @@ export default function Leaderboard({ refreshTrigger }) {
       </div>
 
       {/* Rows */}
-      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2">
+      <div className="flex-1 overflow-y-auto px-6 py-2 divide-y divide-[#8a1c2d]/30">
         {loading && (
           <div className="flex items-center justify-center py-10">
             <div className="w-6 h-6 border-2 border-[#e63946] border-t-transparent rounded-full animate-spin" />
@@ -72,10 +72,10 @@ export default function Leaderboard({ refreshTrigger }) {
         {!loading && !error && rows.map((row, i) => (
           <div
             key={row.id}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-[#52101b] border border-[#8a1c2d]"
+            className="flex items-center gap-3 py-3"
           >
-            <span className="text-xs font-bold text-[#e88d97] w-5 text-center shrink-0 tabular-nums">
-              {i + 1}
+            <span className="text-xs font-bold text-[#e88d97] w-5 text-left shrink-0 tabular-nums">
+              {i + 1}.
             </span>
             <span className="flex-1 text-sm font-medium text-[#fff0f2] truncate">
               {row.player_name}
@@ -88,11 +88,11 @@ export default function Leaderboard({ refreshTrigger }) {
       </div>
 
       {/* Footer refresh */}
-      <div className="px-5 py-3 border-t border-[#8a1c2d]">
+      <div className="px-6 py-3">
         <button
           onClick={refresh}
           disabled={loading}
-          className="w-full text-xs text-[#e88d97] hover:text-[#ffb3ba] transition py-1 cursor-pointer disabled:cursor-not-allowed"
+          className="w-full text-xs text-[#e88d97]/80 hover:text-[#ffb3ba] transition py-1 cursor-pointer disabled:cursor-not-allowed"
         >
           {loading ? 'Refreshing...' : 'Refresh'}
         </button>
