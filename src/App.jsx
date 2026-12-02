@@ -20,7 +20,6 @@ export default function App() {
       <main className="flex-1 flex flex-col min-h-[60vh] lg:min-h-screen">
         <header className="px-6 py-5 flex items-center gap-3 shrink-0">
           <span className="font-extrabold text-[#fff0f2] text-base tracking-tight">Course Code Game</span>
-          <span className="text-xs text-[#ffb3ba]/80">· Ontario Edition</span>
         </header>
 
         <div className="flex-1 flex flex-col">
@@ -43,6 +42,7 @@ export default function App() {
               shake={game.shake}
               penaltyMs={game.penaltyMs}
               skips={game.skips}
+              lastSkipped={game.lastSkipped}
               submitAnswer={game.submitAnswer}
               skipQuestion={game.skipQuestion}
             />

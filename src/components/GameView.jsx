@@ -40,15 +40,24 @@ export default function GameView({
   shake,
   penaltyMs,
   skips,
+  lastSkipped,
   submitAnswer,
   skipQuestion,
 }) {
   const inputRef = useRef(null)
   const elapsed = useElapsedTimer()
+  const [visibleSkip, setVisibleSkip] = useState(null)
 
   useEffect(() => {
     inputRef.current?.focus()
   }, [questionIndex])
+
+  useEffect(() => {
+    if (!lastSkipped) return
+    setVisibleSkip(lastSkipped)
+    const timer = setTimeout(() => setVisibleSkip(null), 3500)
+    return () => clearTimeout(timer)
+  }, [lastSkipped])
 
   function handleKeyDown(e) {
     if (e.key === 'Enter') submitAnswer()
@@ -80,11 +89,27 @@ export default function GameView({
       </div>
 
       {/* Thin progress line */}
-      <div className="w-full max-w-lg h-1 bg-[#52101b] rounded-full mb-14 overflow-hidden">
+      <div className="w-full max-w-lg h-1 bg-[#52101b] rounded-full mb-8 overflow-hidden">
         <div
           className="h-full bg-[#e63946] rounded-full transition-all duration-300"
           style={{ width: `${progress}%` }}
         />
+      </div>
+
+      {/* Skipped answer pop-out */}
+      <div className="min-h-[2.5rem] mb-4 flex items-center justify-center">
+        {visibleSkip && (
+          <div
+            key={visibleSkip.id}
+            className="pop-in inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#24050a]/80 text-xs text-[#ffb3ba] shadow-lg"
+          >
+            <span className="text-[#e88d97]">Answer:</span>
+            <span className="font-bold text-[#fde68a] tracking-wider">{visibleSkip.code}</span>
+            <span className="text-[#e88d97]/80 truncate max-w-[14rem] hidden sm:inline">
+              ({visibleSkip.name})
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Course name (open typography, no box) */}

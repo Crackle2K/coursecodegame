@@ -24,7 +24,7 @@ export default function StartScreen({ playerName, setPlayerName, onStart }) {
         Course Code Game
       </h1>
       <p className="text-[#ffb3ba] text-sm mb-12 text-center">
-        Guess 10 Ontario course codes as fast as you can
+        Guess 10 course codes as fast as you can
       </p>
 
       {/* Name input */}

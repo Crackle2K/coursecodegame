@@ -16,6 +16,7 @@ export function useGame() {
   const [shake, setShake] = useState(false)
   const [penaltyMs, setPenaltyMs] = useState(0)
   const [skips, setSkips] = useState(0)
+  const [lastSkipped, setLastSkipped] = useState(null)
   const [totalTimeMs, setTotalTimeMs] = useState(0)
   const [submitting, setSubmitting] = useState(false)
 
@@ -32,6 +33,7 @@ export function useGame() {
     setShake(false)
     setPenaltyMs(0)
     setSkips(0)
+    setLastSkipped(null)
     setTotalTimeMs(0)
     startTimeRef.current = Date.now()
     setPhase('playing')
@@ -73,6 +75,7 @@ export function useGame() {
     const nextPenaltyMs = penaltyMs + SKIP_PENALTY_MS
     setPenaltyMs(nextPenaltyMs)
     setSkips(s => s + 1)
+    setLastSkipped({ code: current.code, name: current.name, id: questionIndex })
     advanceQuestion(nextPenaltyMs)
   }, [courses, questionIndex, penaltyMs, advanceQuestion])
 
@@ -100,6 +103,7 @@ export function useGame() {
     setDifficulty(null)
     setPenaltyMs(0)
     setSkips(0)
+    setLastSkipped(null)
   }, [])
 
   const currentCourse = courses[questionIndex] ?? null
@@ -117,6 +121,7 @@ export function useGame() {
     shake,
     penaltyMs,
     skips,
+    lastSkipped,
     totalTimeMs,
     submitting,
     startGame,
