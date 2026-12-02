@@ -20,22 +20,29 @@ const DIFF_TEXT = {
   Hard:   'text-[#fff0f2]',
 }
 
-export default function GameOverScreen({ playerName, totalTimeMs, difficulty, submitting, onPlayAgain }) {
+export default function GameOverScreen({ playerName, totalTimeMs, difficulty, skips = 0, penaltyMs = 0, submitting, onPlayAgain }) {
   const rating = getRating(totalTimeMs, difficulty)
 
   return (
     <div className="flex flex-col items-center justify-center h-full py-12 px-6 fade-in">
-      <h1 className="text-3xl font-extrabold text-[#fff0f2] mb-1">Nice work, {playerName}!</h1>
-      <p className="text-[#ffb3ba] text-sm mb-8">
+      <h1 className="text-3xl sm:text-4xl font-extrabold text-[#fff0f2] mb-1 text-center">
+        Nice work, {playerName}!
+      </h1>
+      <p className="text-[#ffb3ba] text-sm mb-10 text-center">
         You finished all 10 courses on{' '}
         <span className={`font-semibold ${DIFF_TEXT[difficulty]}`}>{difficulty}</span> mode.
       </p>
 
-      {/* Time card */}
-      <div className="w-full max-w-sm bg-[#52101b] border border-[#8a1c2d] rounded-2xl p-8 text-center mb-6 shadow-md">
-        <p className="text-xs uppercase tracking-widest text-[#e88d97] mb-3 font-semibold">Total Time</p>
-        <p className="text-5xl font-extrabold text-[#fff0f2] mb-3 tabular-nums">{formatMs(totalTimeMs)}</p>
-        <span className={`text-sm font-bold ${rating.color}`}>{rating.label} Rating</span>
+      {/* Open time readout */}
+      <div className="text-center mb-10">
+        <p className="text-xs uppercase tracking-widest text-[#e88d97] mb-2 font-semibold">Total Time</p>
+        <p className="text-6xl font-extrabold text-[#fff0f2] mb-2 tabular-nums">{formatMs(totalTimeMs)}</p>
+        <span className={`text-base font-bold ${rating.color}`}>{rating.label} Rating</span>
+        {skips > 0 && (
+          <p className="text-xs text-[#fde68a] mt-2">
+            Includes +{Math.round(penaltyMs / 1000)}s penalty ({skips} {skips === 1 ? 'skip' : 'skips'})
+          </p>
+        )}
       </div>
 
       {submitting && (
@@ -44,7 +51,7 @@ export default function GameOverScreen({ playerName, totalTimeMs, difficulty, su
 
       <button
         onClick={onPlayAgain}
-        className="w-full max-w-sm py-4 rounded-xl bg-[#c9182b] hover:bg-[#e63946] text-[#fff0f2] font-bold text-lg transition-colors duration-150 cursor-pointer"
+        className="w-full max-w-xs py-3.5 rounded-full bg-[#c9182b] hover:bg-[#e63946] text-[#fff0f2] font-bold text-lg transition-colors duration-150 cursor-pointer shadow-lg"
       >
         Play Again
       </button>

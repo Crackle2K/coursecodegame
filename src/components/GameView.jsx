@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect } from 'react'
+import { SKIP_PENALTY_MS } from '../hooks/useGame'
 
 const DIFF_COLORS = {
-  Easy:   'text-[#ffb3ba] bg-[#e63946]/15 border-[#e63946]/40',
-  Medium: 'text-[#ffb3ba] bg-[#e63946]/15 border-[#e63946]/40',
-  Hard:   'text-[#fff0f2] bg-[#fff0f2]/10 border-[#ffb3ba]/40',
+  Easy:   'text-[#ffb3ba]',
+  Medium: 'text-[#ffb3ba]',
+  Hard:   'text-[#fff0f2]',
 }
 
 function useElapsedTimer() {
@@ -37,7 +38,10 @@ export default function GameView({
   answer,
   setAnswer,
   shake,
+  penaltyMs,
+  skips,
   submitAnswer,
+  skipQuestion,
 }) {
   const inputRef = useRef(null)
   const elapsed = useElapsedTimer()
@@ -51,36 +55,46 @@ export default function GameView({
   }
 
   const progress = (questionIndex / totalQuestions) * 100
+  const skipSeconds = SKIP_PENALTY_MS / 1000
 
   return (
     <div className="flex flex-col items-center justify-center h-full py-10 px-6 fade-in">
       {/* Top bar */}
-      <div className="w-full max-w-lg flex items-center justify-between mb-6 text-sm">
-        <span className={`px-3 py-1 rounded-full border text-xs font-semibold ${DIFF_COLORS[difficulty]}`}>
+      <div className="w-full max-w-lg flex items-center justify-between mb-4 text-sm">
+        <span className={`text-xs font-bold uppercase tracking-wider ${DIFF_COLORS[difficulty]}`}>
           {difficulty}
         </span>
-        <span className="text-[#ffb3ba] text-base font-bold tabular-nums">{formatMs(elapsed)}</span>
+        <div className="flex items-baseline gap-2">
+          <span className="text-[#fff0f2] text-lg font-bold tabular-nums">
+            {formatMs(elapsed + penaltyMs)}
+          </span>
+          {skips > 0 && (
+            <span className="text-xs text-[#fde68a]">
+              (+{Math.round(penaltyMs / 1000)}s)
+            </span>
+          )}
+        </div>
         <span className="text-[#e88d97] text-xs font-medium">
-          {questionIndex + 1} <span className="text-[#8a1c2d]">/</span> {totalQuestions}
+          {questionIndex + 1} / {totalQuestions}
         </span>
       </div>
 
-      {/* Progress bar */}
-      <div className="w-full max-w-lg h-1.5 bg-[#52101b] rounded-full mb-10 overflow-hidden">
+      {/* Thin progress line */}
+      <div className="w-full max-w-lg h-1 bg-[#52101b] rounded-full mb-14 overflow-hidden">
         <div
           className="h-full bg-[#e63946] rounded-full transition-all duration-300"
           style={{ width: `${progress}%` }}
         />
       </div>
 
-      {/* Course name card */}
-      <div className="w-full max-w-lg bg-[#52101b] border border-[#8a1c2d] rounded-2xl p-8 mb-6 text-center fade-in shadow-md">
-        <p className="text-xs uppercase tracking-widest text-[#e88d97] mb-4 font-semibold">Course Name</p>
-        <h2 className="text-2xl font-bold text-[#fff0f2] leading-snug">{currentCourse?.name}</h2>
+      {/* Course name (open typography, no box) */}
+      <div className="w-full max-w-lg mb-12 text-center fade-in">
+        <p className="text-xs uppercase tracking-widest text-[#e88d97] mb-3 font-semibold">Course Name</p>
+        <h2 className="text-3xl sm:text-4xl font-bold text-[#fff0f2] leading-snug">{currentCourse?.name}</h2>
       </div>
 
-      {/* Answer input */}
-      <div className={`w-full max-w-lg ${shake ? 'shake' : ''}`}>
+      {/* Underline answer input */}
+      <div className={`w-full max-w-xs mb-8 ${shake ? 'shake' : ''}`}>
         <input
           ref={inputRef}
           type="text"
@@ -91,19 +105,28 @@ export default function GameView({
           maxLength={8}
           spellCheck={false}
           autoComplete="off"
-          className="w-full bg-[#52101b] border-2 border-[#8a1c2d] rounded-xl px-5 py-4 text-center text-2xl font-bold uppercase tracking-widest text-[#fff0f2] placeholder-[#a83848] focus:outline-none focus:border-[#e63946] focus:ring-2 focus:ring-[#e63946]/25 transition"
+          className="w-full bg-transparent border-b-2 border-[#8a1c2d] focus:border-[#e63946] px-2 py-3 text-center text-3xl font-bold uppercase tracking-widest text-[#fff0f2] placeholder-[#a83848]/60 focus:outline-none transition"
         />
       </div>
 
-      {/* Submit button */}
-      <button
-        onClick={submitAnswer}
-        className="mt-4 w-full max-w-lg py-3 rounded-xl bg-[#c9182b] hover:bg-[#e63946] text-[#fff0f2] font-bold transition-colors duration-150 cursor-pointer"
-      >
-        Submit
-      </button>
+      {/* Actions: Submit + Skip */}
+      <div className="w-full max-w-xs flex items-center gap-3">
+        <button
+          onClick={submitAnswer}
+          className="flex-1 py-3 rounded-full bg-[#c9182b] hover:bg-[#e63946] text-[#fff0f2] font-bold transition-colors duration-150 cursor-pointer shadow-md"
+        >
+          Submit
+        </button>
+        <button
+          type="button"
+          onClick={skipQuestion}
+          className="px-5 py-3 rounded-full text-sm font-semibold text-[#ffb3ba] hover:text-[#fff0f2] hover:bg-[#52101b]/70 transition-colors duration-150 cursor-pointer"
+        >
+          Skip (+{skipSeconds}s)
+        </button>
+      </div>
 
-      <p className="mt-4 text-xs text-[#e88d97]">Press Enter or click Submit · Case-insensitive</p>
+      <p className="mt-5 text-xs text-[#e88d97]/80">Press Enter to submit · Case-insensitive</p>
     </div>
   )
 }

@@ -4,6 +4,7 @@ import { sanitizePlayerName } from '../lib/nameValidator'
 import { supabase } from '../lib/supabase'
 
 const QUESTIONS_PER_GAME = 10
+export const SKIP_PENALTY_MS = 10000
 
 export function useGame() {
   const [phase, setPhase] = useState('start') // 'start' | 'playing' | 'over'
@@ -13,6 +14,8 @@ export function useGame() {
   const [questionIndex, setQuestionIndex] = useState(0)
   const [answer, setAnswer] = useState('')
   const [shake, setShake] = useState(false)
+  const [penaltyMs, setPenaltyMs] = useState(0)
+  const [skips, setSkips] = useState(0)
   const [totalTimeMs, setTotalTimeMs] = useState(0)
   const [submitting, setSubmitting] = useState(false)
 
@@ -27,10 +30,26 @@ export function useGame() {
     setQuestionIndex(0)
     setAnswer('')
     setShake(false)
+    setPenaltyMs(0)
+    setSkips(0)
     setTotalTimeMs(0)
     startTimeRef.current = Date.now()
     setPhase('playing')
   }, [])
+
+  const advanceQuestion = useCallback((nextPenaltyMs) => {
+    const nextIndex = questionIndex + 1
+    setAnswer('')
+
+    if (nextIndex >= QUESTIONS_PER_GAME) {
+      const elapsed = (Date.now() - startTimeRef.current) + nextPenaltyMs
+      setTotalTimeMs(elapsed)
+      setPhase('over')
+      pushScore(playerName, elapsed, difficulty)
+    } else {
+      setQuestionIndex(nextIndex)
+    }
+  }, [questionIndex, playerName, difficulty])
 
   const submitAnswer = useCallback(() => {
     const current = courses[questionIndex]
@@ -44,18 +63,18 @@ export function useGame() {
       return
     }
 
-    const nextIndex = questionIndex + 1
-    setAnswer('')
+    advanceQuestion(penaltyMs)
+  }, [answer, courses, questionIndex, penaltyMs, advanceQuestion])
 
-    if (nextIndex >= QUESTIONS_PER_GAME) {
-      const elapsed = Date.now() - startTimeRef.current
-      setTotalTimeMs(elapsed)
-      setPhase('over')
-      pushScore(playerName, elapsed, difficulty)
-    } else {
-      setQuestionIndex(nextIndex)
-    }
-  }, [answer, courses, questionIndex, playerName, difficulty])
+  const skipQuestion = useCallback(() => {
+    const current = courses[questionIndex]
+    if (!current) return
+
+    const nextPenaltyMs = penaltyMs + SKIP_PENALTY_MS
+    setPenaltyMs(nextPenaltyMs)
+    setSkips(s => s + 1)
+    advanceQuestion(nextPenaltyMs)
+  }, [courses, questionIndex, penaltyMs, advanceQuestion])
 
   async function pushScore(name, timeMs, diff) {
     if (!supabase) return
@@ -79,6 +98,8 @@ export function useGame() {
     setPhase('start')
     setAnswer('')
     setDifficulty(null)
+    setPenaltyMs(0)
+    setSkips(0)
   }, [])
 
   const currentCourse = courses[questionIndex] ?? null
@@ -94,10 +115,13 @@ export function useGame() {
     answer,
     setAnswer,
     shake,
+    penaltyMs,
+    skips,
     totalTimeMs,
     submitting,
     startGame,
     submitAnswer,
+    skipQuestion,
     playAgain,
   }
 }
