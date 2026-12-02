@@ -1,12 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { SKIP_PENALTY_MS } from '../hooks/useGame'
 
-const DIFF_COLORS = {
-  Easy:   'text-[#ffb3ba]',
-  Medium: 'text-[#ffb3ba]',
-  Hard:   'text-[#fff0f2]',
-}
-
 function useElapsedTimer() {
   const [elapsed, setElapsed] = useState(0)
   const startRef = useRef(Date.now())
@@ -31,10 +25,10 @@ function formatMs(ms) {
 }
 
 export default function GameView({
-  currentCourse,
+  currentQuestion,
   questionIndex,
   totalQuestions,
-  difficulty,
+  topic,
   answer,
   setAnswer,
   shake,
@@ -70,8 +64,8 @@ export default function GameView({
     <div className="flex flex-col items-center justify-center h-full py-10 px-6 fade-in">
       {/* Top bar */}
       <div className="w-full max-w-lg flex items-center justify-between mb-4 text-sm">
-        <span className={`text-xs font-bold uppercase tracking-wider ${DIFF_COLORS[difficulty]}`}>
-          {difficulty}
+        <span className="text-xs font-bold uppercase tracking-wider text-[#ffb3ba]">
+          {topic}
         </span>
         <div className="flex items-baseline gap-2">
           <span className="text-[#fff0f2] text-lg font-bold tabular-nums">
@@ -104,33 +98,30 @@ export default function GameView({
             className="pop-in inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#24050a]/80 text-xs text-[#ffb3ba] shadow-lg"
           >
             <span className="text-[#e88d97]">Answer:</span>
-            <span className="font-bold text-[#fde68a] tracking-wider">{visibleSkip.code}</span>
-            <span className="text-[#e88d97]/80 truncate max-w-[14rem] hidden sm:inline">
-              ({visibleSkip.name})
-            </span>
+            <span className="font-bold text-[#fde68a] tracking-wide">{visibleSkip.answer}</span>
           </div>
         )}
       </div>
 
-      {/* Course name (open typography, no box) */}
+      {/* Question (open typography, no box) */}
       <div className="w-full max-w-lg mb-12 text-center fade-in">
-        <p className="text-xs uppercase tracking-widest text-[#e88d97] mb-3 font-semibold">Course Name</p>
-        <h2 className="text-3xl sm:text-4xl font-bold text-[#fff0f2] leading-snug">{currentCourse?.name}</h2>
+        <p className="text-xs uppercase tracking-widest text-[#e88d97] mb-3 font-semibold">Question</p>
+        <h2 className="text-2xl sm:text-3xl font-bold text-[#fff0f2] leading-snug">{currentQuestion?.question}</h2>
       </div>
 
       {/* Underline answer input */}
-      <div className={`w-full max-w-xs mb-8 ${shake ? 'shake' : ''}`}>
+      <div className={`w-full max-w-sm mb-8 ${shake ? 'shake' : ''}`}>
         <input
           ref={inputRef}
           type="text"
           value={answer}
           onChange={e => setAnswer(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="TYPE CODE"
-          maxLength={8}
+          placeholder="Type your answer"
+          maxLength={60}
           spellCheck={false}
           autoComplete="off"
-          className="w-full bg-transparent border-b-2 border-[#8a1c2d] focus:border-[#e63946] px-2 py-3 text-center text-3xl font-bold uppercase tracking-widest text-[#fff0f2] placeholder-[#a83848]/60 focus:outline-none transition"
+          className="w-full bg-transparent border-b-2 border-[#8a1c2d] focus:border-[#e63946] px-2 py-3 text-center text-2xl font-bold text-[#fff0f2] placeholder-[#a83848]/60 focus:outline-none transition"
         />
       </div>
 

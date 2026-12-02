@@ -1,13 +1,6 @@
 import { useEffect } from 'react'
 import { useLeaderboard } from '../hooks/useLeaderboard'
-
-const TABS = ['Easy', 'Medium', 'Hard']
-
-const TAB_ACTIVE = {
-  Easy:   'border-[#e63946] text-[#fff0f2]',
-  Medium: 'border-[#e63946] text-[#fff0f2]',
-  Hard:   'border-[#ffb3ba] text-[#fff0f2]',
-}
+import { TOPICS } from '../data/trivia'
 
 function formatMs(ms) {
   return (ms / 1000).toFixed(2) + 's'
@@ -31,13 +24,13 @@ export default function Leaderboard({ refreshTrigger }) {
 
         {/* Underline Tabs */}
         <div className="flex gap-4 border-b border-[#8a1c2d]/40">
-          {TABS.map(t => (
+          {TOPICS.map(t => (
             <button
               key={t}
               onClick={() => setTab(t)}
               className={`pb-2.5 text-xs font-semibold border-b-2 -mb-px transition-all duration-150 cursor-pointer
                 ${tab === t
-                  ? TAB_ACTIVE[t]
+                  ? 'border-[#e63946] text-[#fff0f2]'
                   : 'border-transparent text-[#e88d97]/75 hover:text-[#ffb3ba]'
                 }`}
             >

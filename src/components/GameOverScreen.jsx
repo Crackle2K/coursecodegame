@@ -2,26 +2,14 @@ function formatMs(ms) {
   return (ms / 1000).toFixed(2) + 's'
 }
 
-function getRating(ms, difficulty) {
-  const thresholds = {
-    Easy:   [30000, 60000],
-    Medium: [45000, 90000],
-    Hard:   [60000, 120000],
-  }
-  const [gold, silver] = thresholds[difficulty] ?? [60000, 120000]
-  if (ms <= gold)   return { label: 'Gold',   color: 'text-yellow-400' }
-  if (ms <= silver) return { label: 'Silver', color: 'text-slate-300'  }
-  return                   { label: 'Bronze', color: 'text-amber-600'  }
+function getRating(ms) {
+  if (ms <= 45000) return { label: 'Gold',   color: 'text-yellow-400' }
+  if (ms <= 90000) return { label: 'Silver', color: 'text-slate-300'  }
+  return                  { label: 'Bronze', color: 'text-amber-600'  }
 }
 
-const DIFF_TEXT = {
-  Easy:   'text-[#ffb3ba]',
-  Medium: 'text-[#ffb3ba]',
-  Hard:   'text-[#fff0f2]',
-}
-
-export default function GameOverScreen({ playerName, totalTimeMs, difficulty, skips = 0, penaltyMs = 0, submitting, onPlayAgain }) {
-  const rating = getRating(totalTimeMs, difficulty)
+export default function GameOverScreen({ playerName, totalTimeMs, topic, skips = 0, penaltyMs = 0, submitting, onPlayAgain }) {
+  const rating = getRating(totalTimeMs)
 
   return (
     <div className="flex flex-col items-center justify-center h-full py-12 px-6 fade-in">
@@ -29,8 +17,8 @@ export default function GameOverScreen({ playerName, totalTimeMs, difficulty, sk
         Nice work, {playerName}!
       </h1>
       <p className="text-[#ffb3ba] text-sm mb-10 text-center">
-        You finished all 10 courses on{' '}
-        <span className={`font-semibold ${DIFF_TEXT[difficulty]}`}>{difficulty}</span> mode.
+        You finished all 10 questions on{' '}
+        <span className="font-semibold text-[#fff0f2]">{topic}</span>.
       </p>
 
       {/* Open time readout */}

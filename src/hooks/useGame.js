@@ -1,16 +1,24 @@
 import { useState, useRef, useCallback } from 'react'
-import { getCoursesByDifficulty, shuffle } from '../data/courses'
+import { getQuestionsByTopic, shuffle } from '../data/trivia'
 import { sanitizePlayerName } from '../lib/nameValidator'
 import { supabase } from '../lib/supabase'
 
 const QUESTIONS_PER_GAME = 10
 export const SKIP_PENALTY_MS = 10000
 
+function normalizeAnswer(str) {
+  return str
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, '')
+    .replace(/\s+/g, ' ')
+}
+
 export function useGame() {
   const [phase, setPhase] = useState('start') // 'start' | 'playing' | 'over'
   const [playerName, setPlayerName] = useState('')
-  const [difficulty, setDifficulty] = useState(null)
-  const [courses, setCourses] = useState([])
+  const [topic, setTopic] = useState(null)
+  const [questions, setQuestions] = useState([])
   const [questionIndex, setQuestionIndex] = useState(0)
   const [answer, setAnswer] = useState('')
   const [shake, setShake] = useState(false)
@@ -22,12 +30,12 @@ export function useGame() {
 
   const startTimeRef = useRef(null)
 
-  const startGame = useCallback((name, diff) => {
-    const pool = getCoursesByDifficulty(diff)
+  const startGame = useCallback((name, selectedTopic) => {
+    const pool = getQuestionsByTopic(selectedTopic)
     const selected = shuffle(pool).slice(0, QUESTIONS_PER_GAME)
-    setCourses(selected)
+    setQuestions(selected)
     setPlayerName(name)
-    setDifficulty(diff)
+    setTopic(selectedTopic)
     setQuestionIndex(0)
     setAnswer('')
     setShake(false)
@@ -47,17 +55,19 @@ export function useGame() {
       const elapsed = (Date.now() - startTimeRef.current) + nextPenaltyMs
       setTotalTimeMs(elapsed)
       setPhase('over')
-      pushScore(playerName, elapsed, difficulty)
+      pushScore(playerName, elapsed, topic)
     } else {
       setQuestionIndex(nextIndex)
     }
-  }, [questionIndex, playerName, difficulty])
+  }, [questionIndex, playerName, topic])
 
   const submitAnswer = useCallback(() => {
-    const current = courses[questionIndex]
+    const current = questions[questionIndex]
     if (!current) return
 
-    const isCorrect = answer.trim().toUpperCase() === current.code.toUpperCase()
+    const normalizedInput = normalizeAnswer(answer)
+    const accepted = [current.answer, ...(current.aliases ?? [])].map(normalizeAnswer)
+    const isCorrect = normalizedInput.length > 0 && accepted.includes(normalizedInput)
 
     if (!isCorrect) {
       setShake(true)
@@ -66,20 +76,20 @@ export function useGame() {
     }
 
     advanceQuestion(penaltyMs)
-  }, [answer, courses, questionIndex, penaltyMs, advanceQuestion])
+  }, [answer, questions, questionIndex, penaltyMs, advanceQuestion])
 
   const skipQuestion = useCallback(() => {
-    const current = courses[questionIndex]
+    const current = questions[questionIndex]
     if (!current) return
 
     const nextPenaltyMs = penaltyMs + SKIP_PENALTY_MS
     setPenaltyMs(nextPenaltyMs)
     setSkips(s => s + 1)
-    setLastSkipped({ code: current.code, name: current.name, id: questionIndex })
+    setLastSkipped({ answer: current.answer, question: current.question, id: questionIndex })
     advanceQuestion(nextPenaltyMs)
-  }, [courses, questionIndex, penaltyMs, advanceQuestion])
+  }, [questions, questionIndex, penaltyMs, advanceQuestion])
 
-  async function pushScore(name, timeMs, diff) {
+  async function pushScore(name, timeMs, selectedTopic) {
     if (!supabase) return
     setSubmitting(true)
     try {
@@ -88,7 +98,7 @@ export function useGame() {
       await supabase.from('leaderboard').insert({
         player_name: cleanName,
         time_ms: timeMs,
-        difficulty: diff,
+        difficulty: selectedTopic,
       })
     } catch (err) {
       console.error('Failed to save score:', err)
@@ -100,20 +110,20 @@ export function useGame() {
   const playAgain = useCallback(() => {
     setPhase('start')
     setAnswer('')
-    setDifficulty(null)
+    setTopic(null)
     setPenaltyMs(0)
     setSkips(0)
     setLastSkipped(null)
   }, [])
 
-  const currentCourse = courses[questionIndex] ?? null
+  const currentQuestion = questions[questionIndex] ?? null
 
   return {
     phase,
     playerName,
     setPlayerName,
-    difficulty,
-    currentCourse,
+    topic,
+    currentQuestion,
     questionIndex,
     totalQuestions: QUESTIONS_PER_GAME,
     answer,

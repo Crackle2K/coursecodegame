@@ -1,13 +1,14 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
+import { TOPICS } from '../data/trivia'
 
 export function useLeaderboard() {
-  const [tab, setTab] = useState('Easy')
+  const [tab, setTab] = useState(TOPICS[0])
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
-  const fetchLeaderboard = useCallback(async (difficulty) => {
+  const fetchLeaderboard = useCallback(async (topic) => {
     if (!supabase) {
       setError('Supabase not configured')
       return
@@ -18,7 +19,7 @@ export function useLeaderboard() {
       const { data, error: sbErr } = await supabase
         .from('leaderboard')
         .select('id, player_name, time_ms, created_at')
-        .eq('difficulty', difficulty)
+        .eq('difficulty', topic)
         .order('time_ms', { ascending: true })
         .limit(10)
 

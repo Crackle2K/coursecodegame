@@ -1,30 +1,28 @@
 import { useState } from 'react'
 import { validatePlayerName } from '../lib/nameValidator'
+import { TOPICS } from '../data/trivia'
 
-const DIFFICULTIES = ['Easy', 'Medium', 'Hard']
-
-const DIFF_META = {
-  Easy:   { label: 'Easy',   desc: 'Core Grade 9–12 courses' },
-  Medium: { label: 'Medium', desc: 'Common electives, tech & Grade 11 core' },
-  Hard:   { label: 'Hard',   desc: 'Upper-year & specialized electives' },
+const TOPIC_META = {
+  'Computer Science': { label: 'Computer Science', desc: 'Protocols, data structures, binary & tech' },
+  'NBA':              { label: 'NBA',              desc: 'Legends, records, teams & basketball rules' },
 }
 
 export default function StartScreen({ playerName, setPlayerName, onStart }) {
-  const [selectedDiff, setSelectedDiff] = useState(null)
+  const [selectedTopic, setSelectedTopic] = useState(null)
   const validation = validatePlayerName(playerName)
-  const canStart = validation.isValid && selectedDiff !== null
+  const canStart = validation.isValid && selectedTopic !== null
 
   function handleStart() {
-    if (canStart) onStart(playerName.trim(), selectedDiff)
+    if (canStart) onStart(playerName.trim(), selectedTopic)
   }
 
   return (
     <div className="flex flex-col items-center justify-center h-full py-12 px-6 fade-in">
       <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-[#fff0f2] mb-2 text-center">
-        Course Code Game
+        Braindash
       </h1>
       <p className="text-[#ffb3ba] text-sm mb-12 text-center">
-        Guess 10 course codes as fast as you can
+        Answer 10 trivia questions as fast as you can
       </p>
 
       {/* Name input */}
@@ -50,19 +48,19 @@ export default function StartScreen({ playerName, setPlayerName, onStart }) {
         )}
       </div>
 
-      {/* Difficulty selector */}
+      {/* Topic selector */}
       <div className="w-full max-w-sm mb-12">
         <label className="block text-xs font-semibold text-[#e88d97] uppercase tracking-widest mb-3">
-          Difficulty
+          Topic
         </label>
         <div className="flex items-center gap-2">
-          {DIFFICULTIES.map(diff => {
-            const m = DIFF_META[diff]
-            const isSelected = selectedDiff === diff
+          {TOPICS.map(topic => {
+            const m = TOPIC_META[topic]
+            const isSelected = selectedTopic === topic
             return (
               <button
-                key={diff}
-                onClick={() => setSelectedDiff(diff)}
+                key={topic}
+                onClick={() => setSelectedTopic(topic)}
                 className={`flex-1 py-2.5 px-3 rounded-full text-sm font-bold transition-all duration-150 cursor-pointer
                   ${isSelected
                     ? 'bg-[#c9182b] text-[#fff0f2] shadow-md'
@@ -75,7 +73,7 @@ export default function StartScreen({ playerName, setPlayerName, onStart }) {
           })}
         </div>
         <p className="text-xs text-[#e88d97] mt-3 min-h-[1rem] text-center">
-          {selectedDiff ? DIFF_META[selectedDiff].desc : 'Pick a difficulty to begin'}
+          {selectedTopic ? TOPIC_META[selectedTopic].desc : 'Pick a topic to begin'}
         </p>
       </div>
 

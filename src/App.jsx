@@ -19,7 +19,7 @@ export default function App() {
       {/* ── Game Panel ──────────────────────────────────────────── */}
       <main className="flex-1 flex flex-col min-h-[60vh] lg:min-h-screen">
         <header className="px-6 py-5 flex items-center gap-3 shrink-0">
-          <span className="font-extrabold text-[#fff0f2] text-base tracking-tight">Course Code Game</span>
+          <span className="font-extrabold text-[#fff0f2] text-base tracking-tight">Braindash</span>
         </header>
 
         <div className="flex-1 flex flex-col">
@@ -33,10 +33,10 @@ export default function App() {
 
           {game.phase === 'playing' && (
             <GameView
-              currentCourse={game.currentCourse}
+              currentQuestion={game.currentQuestion}
               questionIndex={game.questionIndex}
               totalQuestions={game.totalQuestions}
-              difficulty={game.difficulty}
+              topic={game.topic}
               answer={game.answer}
               setAnswer={game.setAnswer}
               shake={game.shake}
@@ -52,7 +52,7 @@ export default function App() {
             <GameOverScreen
               playerName={game.playerName}
               totalTimeMs={game.totalTimeMs}
-              difficulty={game.difficulty}
+              topic={game.topic}
               skips={game.skips}
               penaltyMs={game.penaltyMs}
               submitting={game.submitting}
