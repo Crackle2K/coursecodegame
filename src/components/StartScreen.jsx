@@ -5,8 +5,8 @@ const DIFFICULTIES = ['Easy', 'Medium', 'Hard']
 
 const DIFF_META = {
   Easy:   { label: 'Easy',   desc: 'Core Grade 9–12 courses' },
-  Medium: { label: 'Medium', desc: 'Arts, tech & social courses' },
-  Hard:   { label: 'Hard',   desc: 'Obscure & specialized codes' },
+  Medium: { label: 'Medium', desc: 'Common electives, tech & Grade 11 core' },
+  Hard:   { label: 'Hard',   desc: 'Upper-year & specialized electives' },
 }
 
 export default function StartScreen({ playerName, setPlayerName, onStart }) {
