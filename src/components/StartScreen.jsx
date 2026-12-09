@@ -5,6 +5,7 @@ import { TOPICS } from '../data/trivia'
 const TOPIC_META = {
   'Computer Science': { label: 'Computer Science', desc: 'Protocols, data structures, binary & tech' },
   'NBA':              { label: 'NBA',              desc: 'Legends, records, teams & basketball rules' },
+  'Geography':        { label: 'Geography',        desc: 'Countries, capitals, borders & landmarks' },
 }
 
 export default function StartScreen({ playerName, setPlayerName, onStart }) {
@@ -53,7 +54,7 @@ export default function StartScreen({ playerName, setPlayerName, onStart }) {
         <label className="block text-xs font-semibold text-[#e88d97] uppercase tracking-widest mb-3">
           Topic
         </label>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap gap-2">
           {TOPICS.map(topic => {
             const m = TOPIC_META[topic]
             const isSelected = selectedTopic === topic
@@ -61,7 +62,7 @@ export default function StartScreen({ playerName, setPlayerName, onStart }) {
               <button
                 key={topic}
                 onClick={() => setSelectedTopic(topic)}
-                className={`flex-1 py-2.5 px-3 rounded-full text-sm font-bold transition-all duration-150 cursor-pointer
+                className={`flex-auto py-2.5 px-2 rounded-full text-sm font-bold transition-all duration-150 cursor-pointer
                   ${isSelected
                     ? 'bg-[#c9182b] text-[#fff0f2] shadow-md'
                     : 'text-[#ffb3ba] hover:text-[#fff0f2] hover:bg-[#52101b]/60'

@@ -10,6 +10,7 @@ function normalizeAnswer(str) {
   return str
     .trim()
     .toLowerCase()
+    .normalize('NFD')
     .replace(/[^a-z0-9\s]/g, '')
     .replace(/\s+/g, ' ')
 }

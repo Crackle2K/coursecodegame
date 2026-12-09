@@ -1,6 +1,8 @@
-export const TOPICS = ['Computer Science', 'NBA']
+import { GEOGRAPHY_QUESTIONS } from './geography.js'
 
-/** @type {{ question: string; answer: string; aliases?: string[]; topic: 'Computer Science' | 'NBA' }[]} */
+export const TOPICS = /** @type {const} */ (['Computer Science', 'NBA', 'Geography'])
+
+/** @type {{ question: string; answer: string; aliases?: string[]; topic: (typeof TOPICS)[number] }[]} */
 export const ALL_QUESTIONS = [
   // ── Computer Science (50) ────────────────────────────────────────────────────
   {
@@ -579,6 +581,7 @@ export const ALL_QUESTIONS = [
     aliases: ['wade', 'd wade', 'dwade'],
     topic: 'NBA',
   },
+  ...GEOGRAPHY_QUESTIONS,
 ]
 
 export function getQuestionsByTopic(topic) {
